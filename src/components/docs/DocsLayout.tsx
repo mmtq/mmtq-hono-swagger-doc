@@ -59,9 +59,6 @@ export function DocsLayout({ children }: { children: ReactNode }) {
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
             <Link to="/" className="flex items-center gap-2 font-mono text-sm font-semibold text-white">
-              <span className="grid h-6 w-6 place-items-center rounded-md bg-gradient-to-br from-[#3b82f6] to-[#8b5cf6] text-[10px] font-bold">
-                H
-              </span>
               @mmtq/hono-swagger
             </Link>
           </div>
@@ -101,11 +98,10 @@ export function DocsLayout({ children }: { children: ReactNode }) {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`group relative rounded-md px-3 py-1.5 text-sm transition ${
-                    isActive
+                  className={`group relative rounded-md px-3 py-1.5 text-sm transition ${isActive
                       ? "bg-[color-mix(in_oklab,var(--accent-blue)_15%,transparent)] text-white shadow-[0_0_20px_-6px_color-mix(in_oklab,var(--accent-blue)_60%,transparent)]"
                       : "text-zinc-400 hover:bg-white/[0.04] hover:text-white"
-                  }`}
+                    }`}
                 >
                   {isActive && (
                     <span className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-r bg-gradient-to-b from-[#3b82f6] to-[#8b5cf6] shadow-[0_0_10px_#3b82f6]" />
@@ -135,11 +131,10 @@ export function DocsLayout({ children }: { children: ReactNode }) {
                   <li key={h.id} className={h.level === 3 ? "pl-3" : ""}>
                     <a
                       href={`#${h.id}`}
-                      className={`block border-l py-0.5 pl-3 transition ${
-                        active === h.id
+                      className={`block border-l py-0.5 pl-3 transition ${active === h.id
                           ? "border-[#3b82f6] text-white"
                           : "border-white/5 text-zinc-500 hover:text-zinc-300"
-                      }`}
+                        }`}
                     >
                       {h.text}
                     </a>
