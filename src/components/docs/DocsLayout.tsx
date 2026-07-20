@@ -76,7 +76,7 @@ export function DocsLayout({ children }: { children: ReactNode }) {
               <span className="hidden sm:inline">npm</span>
             </a>
             <a
-              href="https://github.com"
+              href="https://github.com/mmtq/mmtq-hono-swagger"
               target="_blank"
               rel="noreferrer"
               className="rounded-md p-2 text-zinc-400 transition hover:text-white"
