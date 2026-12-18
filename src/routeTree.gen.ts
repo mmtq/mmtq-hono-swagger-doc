@@ -10,7 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ServingRouteImport } from './routes/serving'
+import { Route as SchemasRouteImport } from './routes/schemas'
 import { Route as RoutingRouteImport } from './routes/routing'
+import { Route as ResponsesRouteImport } from './routes/responses'
+import { Route as ReferenceRouteImport } from './routes/reference'
 import { Route as ConfigurationRouteImport } from './routes/configuration'
 import { Route as CliRouteImport } from './routes/cli'
 import { Route as AuthenticationRouteImport } from './routes/authentication'
@@ -21,9 +24,24 @@ const ServingRoute = ServingRouteImport.update({
   path: '/serving',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SchemasRoute = SchemasRouteImport.update({
+  id: '/schemas',
+  path: '/schemas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RoutingRoute = RoutingRouteImport.update({
   id: '/routing',
   path: '/routing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResponsesRoute = ResponsesRouteImport.update({
+  id: '/responses',
+  path: '/responses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReferenceRoute = ReferenceRouteImport.update({
+  id: '/reference',
+  path: '/reference',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConfigurationRoute = ConfigurationRouteImport.update({
@@ -52,7 +70,10 @@ export interface FileRoutesByFullPath {
   '/authentication': typeof AuthenticationRoute
   '/cli': typeof CliRoute
   '/configuration': typeof ConfigurationRoute
+  '/reference': typeof ReferenceRoute
+  '/responses': typeof ResponsesRoute
   '/routing': typeof RoutingRoute
+  '/schemas': typeof SchemasRoute
   '/serving': typeof ServingRoute
 }
 export interface FileRoutesByTo {
@@ -60,7 +81,10 @@ export interface FileRoutesByTo {
   '/authentication': typeof AuthenticationRoute
   '/cli': typeof CliRoute
   '/configuration': typeof ConfigurationRoute
+  '/reference': typeof ReferenceRoute
+  '/responses': typeof ResponsesRoute
   '/routing': typeof RoutingRoute
+  '/schemas': typeof SchemasRoute
   '/serving': typeof ServingRoute
 }
 export interface FileRoutesById {
@@ -69,7 +93,10 @@ export interface FileRoutesById {
   '/authentication': typeof AuthenticationRoute
   '/cli': typeof CliRoute
   '/configuration': typeof ConfigurationRoute
+  '/reference': typeof ReferenceRoute
+  '/responses': typeof ResponsesRoute
   '/routing': typeof RoutingRoute
+  '/schemas': typeof SchemasRoute
   '/serving': typeof ServingRoute
 }
 export interface FileRouteTypes {
@@ -79,7 +106,10 @@ export interface FileRouteTypes {
     | '/authentication'
     | '/cli'
     | '/configuration'
+    | '/reference'
+    | '/responses'
     | '/routing'
+    | '/schemas'
     | '/serving'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -87,7 +117,10 @@ export interface FileRouteTypes {
     | '/authentication'
     | '/cli'
     | '/configuration'
+    | '/reference'
+    | '/responses'
     | '/routing'
+    | '/schemas'
     | '/serving'
   id:
     | '__root__'
@@ -95,7 +128,10 @@ export interface FileRouteTypes {
     | '/authentication'
     | '/cli'
     | '/configuration'
+    | '/reference'
+    | '/responses'
     | '/routing'
+    | '/schemas'
     | '/serving'
   fileRoutesById: FileRoutesById
 }
@@ -104,7 +140,10 @@ export interface RootRouteChildren {
   AuthenticationRoute: typeof AuthenticationRoute
   CliRoute: typeof CliRoute
   ConfigurationRoute: typeof ConfigurationRoute
+  ReferenceRoute: typeof ReferenceRoute
+  ResponsesRoute: typeof ResponsesRoute
   RoutingRoute: typeof RoutingRoute
+  SchemasRoute: typeof SchemasRoute
   ServingRoute: typeof ServingRoute
 }
 
@@ -117,11 +156,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/schemas': {
+      id: '/schemas'
+      path: '/schemas'
+      fullPath: '/schemas'
+      preLoaderRoute: typeof SchemasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/routing': {
       id: '/routing'
       path: '/routing'
       fullPath: '/routing'
       preLoaderRoute: typeof RoutingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/responses': {
+      id: '/responses'
+      path: '/responses'
+      fullPath: '/responses'
+      preLoaderRoute: typeof ResponsesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reference': {
+      id: '/reference'
+      path: '/reference'
+      fullPath: '/reference'
+      preLoaderRoute: typeof ReferenceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/configuration': {
@@ -160,7 +220,10 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticationRoute: AuthenticationRoute,
   CliRoute: CliRoute,
   ConfigurationRoute: ConfigurationRoute,
+  ReferenceRoute: ReferenceRoute,
+  ResponsesRoute: ResponsesRoute,
   RoutingRoute: RoutingRoute,
+  SchemasRoute: SchemasRoute,
   ServingRoute: ServingRoute,
 }
 export const routeTree = rootRouteImport

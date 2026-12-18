@@ -1,16 +1,44 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Rocket, Sparkles, ShieldCheck, Palette } from "lucide-react";
+import { Rocket, Sparkles, FolderTree, ShieldCheck, Database, Palette } from "lucide-react";
 import { H1, H2, Lead, P } from "@/components/docs/DocsLayout";
+import { CodeBlock } from "@/components/docs/CodeBlock";
+import { DocLink, UL } from "@/components/docs/Prose";
 
 export const Route = createFileRoute("/")({
   component: Introduction,
 });
 
 const FEATURES = [
-  { icon: Rocket, title: "Zero Runtime Overhead", body: "The documentation generation happens entirely at build-time. Your production Hono application isn't bloated with reflection or metadata-generation logic." },
-  { icon: Sparkles, title: "Single Source of Truth", body: "Your actual Hono routes, Zod schemas, and JSDoc comments are the only source of truth. No need to wrap your routes in describeRoute() objects." },
-  { icon: ShieldCheck, title: "Type-Safe Responses", body: "The lightweight typed() helper guarantees that your route handlers actually return the data shape declared in your Zod schemas." },
-  { icon: Palette, title: "Built-in Swagger UI", body: "Effortlessly serve the beautiful Swagger UI directly from your Hono app using our zero-dependency middleware." },
+  {
+    icon: Rocket,
+    title: "Zero runtime overhead",
+    body: "Docs are generated at build time by reading your source code. Nothing is added to your running app: no wrappers, no reflection, no extra dependencies in production.",
+  },
+  {
+    icon: Sparkles,
+    title: "Your code is the documentation",
+    body: "Routes, Zod validators, response types and errors are read from the code you already write. No describeRoute() objects to keep in sync.",
+  },
+  {
+    icon: FolderTree,
+    title: "Fits your architecture",
+    body: "Starts at your entry file and follows imports like the runtime does: modules, route registries, controllers, services and path aliases all work.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Any authentication",
+    body: "Bearer tokens, JWT, API keys, cookies and better-auth sessions. Hono's built-in auth middleware is detected automatically; your own takes one line of config.",
+  },
+  {
+    icon: Database,
+    title: "Real response types",
+    body: "Response bodies come from TypeScript types: helpers like ok(c, data), generic envelopes, drizzle rows, class instances and errors handled by onError.",
+  },
+  {
+    icon: Palette,
+    title: "Built-in Swagger UI",
+    body: "Serve Swagger UI from your Hono app with a zero-dependency middleware, or use the static page written next to the spec.",
+  },
 ];
 
 function Introduction() {
@@ -22,10 +50,9 @@ function Introduction() {
       </div>
       <H1>@mmtq/hono-swagger</H1>
       <Lead>
-        A zero-runtime-overhead, statically analyzed OpenAPI 3 generator for Hono and Zod. Stop manually maintaining
-        duplicate OpenAPI metadata! <code>@mmtq/hono-swagger</code> is a CLI tool that parses your TypeScript AST at
-        build-time to automatically generate a complete OpenAPI 3.x specification and Swagger UI from your existing
-        Hono routes and Zod schemas.
+        Build-time OpenAPI 3 generator for Hono and Zod. It reads your TypeScript source, finds
+        every route your server serves, and writes an OpenAPI document and a Swagger UI page. You
+        don't describe your routes a second time.
       </Lead>
 
       <H2>Key Features</H2>
@@ -45,12 +72,54 @@ function Introduction() {
         ))}
       </div>
 
+      <H2>What It Reads</H2>
+      <P>A normal Hono route like this one becomes a complete operation, with no annotations:</P>
+      <CodeBlock
+        code={`app.post('/users', requireAuth, zValidator('json', CreateUser), async (c) => {
+  const user = await userService.create(c.req.valid('json')); // may throw ConflictError
+  return created(c, user);
+});`}
+      />
+      <UL>
+        <li>
+          <strong>Path and method</strong>, including prefixes from <code>app.route()</code> and{" "}
+          <code>basePath()</code>.
+        </li>
+        <li>
+          <strong>Request body</strong> from the <code>CreateUser</code> Zod schema.
+        </li>
+        <li>
+          <strong>201 response</strong> with the body type of your <code>created()</code> helper,
+          generics filled in.
+        </li>
+        <li>
+          <strong>409 response</strong> from the <code>ConflictError</code> thrown in the service,
+          with the body your <code>onError</code> handler returns.
+        </li>
+        <li>
+          <strong>Security and a 401 response</strong> from the <code>requireAuth</code> middleware.
+        </li>
+        <li>
+          <strong>400 response</strong> for validation errors.
+        </li>
+      </UL>
+
+      <H2>How It Works</H2>
       <P>
-        Ready to dive in? Head over to the{" "}
-        <a href="/configuration" className="text-[#60a5fa] underline decoration-dotted underline-offset-4 hover:text-[#93c5fd]">
-          installation guide
-        </a>{" "}
-        to get started in under a minute.
+        The CLI loads your project with the TypeScript compiler and starts at your entry file, the
+        one that serves your app. It follows imports to every router you mount, reads handlers,
+        validators and middleware, and uses TypeScript's types for response bodies. Anything it
+        can't work out statically, such as a route path built at runtime, is reported instead of
+        guessed.
+      </P>
+      <P>
+        Works with Hono 4 and 5, Zod 3 and 4, and any runtime: Node, Bun, Deno, Cloudflare Workers,
+        Lambda.
+      </P>
+
+      <P>
+        Ready? The <DocLink to="/configuration">getting started guide</DocLink> takes about a
+        minute.
       </P>
     </>
   );
