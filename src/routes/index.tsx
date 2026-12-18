@@ -12,7 +12,7 @@ const FEATURES = [
   {
     icon: Rocket,
     title: "Zero runtime overhead",
-    body: "Docs are generated at build time by reading your source code. Nothing is added to your running app: no wrappers, no reflection, no extra dependencies in production.",
+    body: "Docs are generated at build time by reading your source code. The generator never runs inside your app: no wrappers, no reflection, nothing in the request path.",
   },
   {
     icon: Sparkles,
@@ -27,7 +27,7 @@ const FEATURES = [
   {
     icon: ShieldCheck,
     title: "Any authentication",
-    body: "Bearer tokens, JWT, API keys, cookies and better-auth sessions. Hono's built-in auth middleware is detected automatically; your own takes one line of config.",
+    body: "Bearer tokens, JWT, API keys, cookies and better-auth sessions, with better-auth's own endpoints in a second Swagger UI definition. Hono's built-in auth middleware is detected automatically.",
   },
   {
     icon: Database,
@@ -37,7 +37,7 @@ const FEATURES = [
   {
     icon: Palette,
     title: "Built-in Swagger UI",
-    body: "Serve Swagger UI from your Hono app with a zero-dependency middleware, or use the static page written next to the spec.",
+    body: "Serve Swagger UI and the OpenAPI document from your Hono app, or use the static page next to the spec. Both are off in production by default, like Spring Boot's two switches.",
   },
 ];
 
@@ -46,7 +46,7 @@ function Introduction() {
     <>
       <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-zinc-400">
         <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]" />
-        v1.0.0-rc.1
+        v1.0.0-rc.3
       </div>
       <H1>@mmtq/hono-swagger</H1>
       <Lead>

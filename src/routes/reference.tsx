@@ -88,11 +88,55 @@ function Reference() {
             c("true"),
             <>
               Static {c("index.html")}: {c("false")}, or{" "}
-              {c("{ title, cdn, persistAuthorization, withCredentials, options }")}
+              {c(
+                "{ enabled, title, cdn, persistAuthorization, withCredentials, specs, primaryName, options }",
+              )}
+              . See Docs Output below
+            </>,
+          ],
+          [
+            c("apiDocs"),
+            c("{ enabled: true }"),
+            <>{c("{ enabled: false }")} writes no documents and no page. See Docs Output below</>,
+          ],
+        ]}
+      />
+
+      <H2>Docs Output</H2>
+      <DocTable
+        head={["Option", "Default", "Description"]}
+        rows={[
+          [
+            c("swaggerUi.enabled"),
+            c("true"),
+            <>
+              {c("false")} skips {c("index.html")} (same as {c("swaggerUi: false")})
+            </>,
+          ],
+          [
+            c("swaggerUi.specs"),
+            "-",
+            <>
+              Other definitions for the dropdown:{" "}
+              {c("[{ name: 'Better Auth', file: 'auth.openapi.json' }]")}, or {c("url")} instead of{" "}
+              {c("file")}
+            </>,
+          ],
+          [c("swaggerUi.primaryName"), c("info.title"), "Name of your own API in the dropdown"],
+          [
+            c("apiDocs.enabled"),
+            c("true"),
+            <>
+              {c("false")} writes no {c("openapi.json")}, no {c("swagger.yaml")} and no page
             </>,
           ],
         ]}
       />
+      <P>
+        These control what <code>generate</code> writes. What your running app serves is decided at
+        runtime, see <DocLink to="/serving#docs-in-production">Docs in Production</DocLink>. More on
+        the dropdown in <DocLink to="/serving#several-definitions">Several Definitions</DocLink>.
+      </P>
 
       <H2>Security</H2>
       <DocTable

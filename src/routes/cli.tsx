@@ -39,6 +39,11 @@ const COMMANDS = [
     desc: "Serves the generated outputDir locally. Binds to localhost by default; use --host 0.0.0.0 to expose it on your network.",
   },
   {
+    cmd: "hono-swagger auth-schema <url>",
+    flags: '-o, --out auth.openapi.json  -H, --header "Name: value"  --timeout 10000',
+    desc: "Downloads an OpenAPI document from a running server, such as better-auth's /api/auth/open-api/generate-schema, and saves it so you can list it in swaggerUi.specs. Alias: fetch-schema.",
+  },
+  {
     cmd: "hono-swagger clean",
     flags: "",
     desc: "Deletes outputDir. Refuses to delete a folder that contains your project.",

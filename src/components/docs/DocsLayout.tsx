@@ -1,18 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { Github, Package, Menu, X } from "lucide-react";
-
-const NAV = [
-  { to: "/", label: "Introduction" },
-  { to: "/configuration", label: "Getting Started" },
-  { to: "/routing", label: "Routing & JSDoc" },
-  { to: "/schemas", label: "Schemas & Validation" },
-  { to: "/responses", label: "Responses & Errors" },
-  { to: "/authentication", label: "Authentication & Security" },
-  { to: "/serving", label: "Serving the UI" },
-  { to: "/reference", label: "Configuration Reference" },
-  { to: "/cli", label: "CLI & API" },
-] as const;
+import { NAV } from "./nav";
+import { SearchButton } from "./SearchDialog";
 
 function useHeadings() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -20,28 +10,55 @@ function useHeadings() {
   const [active, setActive] = useState<string>("");
 
   useEffect(() => {
-    const nodes = Array.from(document.querySelectorAll<HTMLElement>("main h2, main h3"));
-    setItems(
-      nodes.map((n) => {
+    let obs: IntersectionObserver | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    // The router changes the pathname before the new page has rendered, so the headings are
+    // (re)read whenever the content of <main> changes, not only when the path does.
+    const scan = () => {
+      obs?.disconnect();
+      const nodes = Array.from(document.querySelectorAll<HTMLElement>("main h2, main h3"));
+      const next = nodes.map((n) => {
         if (!n.id)
           n.id = (n.textContent ?? "")
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, "-")
             .replace(/(^-|-$)/g, "");
         return { id: n.id, text: n.textContent ?? "", level: n.tagName === "H2" ? 2 : 3 };
-      }),
-    );
-    const obs = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActive(visible[0].target.id);
-      },
-      { rootMargin: "-80px 0px -70% 0px", threshold: 0 },
-    );
-    nodes.forEach((n) => obs.observe(n));
-    return () => obs.disconnect();
+      });
+      setItems((prev) =>
+        prev.length === next.length &&
+        prev.every((p, i) => p.id === next[i].id && p.text === next[i].text)
+          ? prev
+          : next,
+      );
+      setActive("");
+      obs = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible[0]) setActive(visible[0].target.id);
+        },
+        { rootMargin: "-80px 0px -70% 0px", threshold: 0 },
+      );
+      nodes.forEach((n) => obs!.observe(n));
+    };
+
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = setTimeout(scan, 50);
+    };
+    setItems([]);
+    scan();
+    const main = document.querySelector("main");
+    const mutations = new MutationObserver(schedule);
+    if (main) mutations.observe(main, { childList: true, subtree: true });
+    return () => {
+      clearTimeout(timer);
+      mutations.disconnect();
+      obs?.disconnect();
+    };
   }, [pathname]);
 
   return { items, active };
@@ -75,6 +92,7 @@ export function DocsLayout({ children }: { children: ReactNode }) {
             </Link>
           </div>
           <div className="flex items-center gap-1">
+            <SearchButton />
             <a
               href="https://www.npmjs.com/package/@mmtq/hono-swagger"
               target="_blank"
@@ -109,20 +127,42 @@ export function DocsLayout({ children }: { children: ReactNode }) {
             {NAV.map((item) => {
               const isActive = pathname === item.to;
               return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className={`group relative rounded-md px-3 py-1.5 text-sm transition ${
-                    isActive
-                      ? "bg-[color-mix(in_oklab,var(--accent-blue)_15%,transparent)] text-white shadow-[0_0_20px_-6px_color-mix(in_oklab,var(--accent-blue)_60%,transparent)]"
-                      : "text-zinc-400 hover:bg-white/[0.04] hover:text-white"
-                  }`}
-                >
-                  {isActive && (
-                    <span className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-r bg-gradient-to-b from-[#3b82f6] to-[#8b5cf6] shadow-[0_0_10px_#3b82f6]" />
+                <div key={item.to} className="flex flex-col gap-0.5">
+                  <Link
+                    to={item.to}
+                    className={`group relative rounded-md px-3 py-1.5 text-sm transition ${
+                      isActive
+                        ? "bg-[color-mix(in_oklab,var(--accent-blue)_15%,transparent)] text-white shadow-[0_0_20px_-6px_color-mix(in_oklab,var(--accent-blue)_60%,transparent)]"
+                        : "text-zinc-400 hover:bg-white/[0.04] hover:text-white"
+                    }`}
+                  >
+                    {isActive && (
+                      <span className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-r bg-gradient-to-b from-[#3b82f6] to-[#8b5cf6] shadow-[0_0_10px_#3b82f6]" />
+                    )}
+                    {item.label}
+                  </Link>
+                  {item.children && (
+                    <div className="ml-4 flex flex-col gap-0.5 border-l border-white/10 pl-2">
+                      {item.children.map((child) => {
+                        const childActive = isActive && active === child.hash;
+                        return (
+                          <Link
+                            key={child.hash}
+                            to={item.to}
+                            hash={child.hash}
+                            className={`rounded-md px-2.5 py-1 text-[13px] transition ${
+                              childActive
+                                ? "text-white"
+                                : "text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-200"
+                            }`}
+                          >
+                            {child.label}
+                          </Link>
+                        );
+                      })}
+                    </div>
                   )}
-                  {item.label}
-                </Link>
+                </div>
               );
             })}
           </nav>
