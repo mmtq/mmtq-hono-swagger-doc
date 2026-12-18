@@ -188,7 +188,8 @@ app.use('/api/*', requireAuth);`}
         <li>
           If you use better-auth's <code>bearer()</code> plugin, add{" "}
           <code>securityPresets.bearer()</code> as well and map the middleware to{" "}
-          <code>'Session | Bearer'</code>.
+          <code>'Session | Bearer'</code>. See{" "}
+          <a href="#signing-in-from-the-docs">Signing in from the docs</a> for cookie versus token.
         </li>
       </UL>
 
@@ -234,6 +235,71 @@ app.use('/api/*', requireAuth);`}
         <code>{"{ name: 'Better Auth', url: '/api/auth/open-api/generate-schema' }"}</code>. All the
         options are on <DocLink to="/serving#several-definitions">Serving the UI</DocLink>.
       </P>
+
+      <H3>Signing in from the docs</H3>
+      <P>
+        With both definitions in the dropdown you can sign in and call your own protected routes
+        from the same page. better-auth gives you two ways to be authenticated:
+      </P>
+      <DocTable
+        head={["", "Cookie", "Token (Bearer)"]}
+        rows={[
+          [
+            "Setup",
+            "Default, nothing to configure",
+            <>
+              Add the <code>bearer()</code> plugin to better-auth
+            </>,
+          ],
+          [
+            "How you get it",
+            <>
+              Set automatically on sign-in (<code>better-auth.session_token</code>, HttpOnly)
+            </>,
+            <>
+              Returned in the <code>set-auth-token</code> response header of sign-in
+            </>,
+          ],
+          [
+            "How it is sent",
+            "The browser attaches it to every request to the same origin",
+            <>
+              The client sends <code>Authorization: Bearer &lt;token&gt;</code>
+            </>,
+          ],
+          [
+            "In Swagger UI",
+            "Sign in, then call any route. No Authorize step.",
+            <>
+              Copy the token, click <em>Authorize</em>, paste it under <code>bearerAuth</code>
+            </>,
+          ],
+          [
+            "Use it for",
+            "Docs served by your app (same origin)",
+            "Scripts, mobile apps, or docs on another origin",
+          ],
+        ]}
+      />
+      <P>
+        Both are the same session, and <code>auth.api.getSession()</code> accepts either, so your
+        routes don't care which one was used.
+      </P>
+      <OL>
+        <li>
+          Open the <strong>Better Auth</strong> definition, expand <code>POST /sign-in/email</code>,
+          click <em>Try it out</em>, enter the email and password, and <em>Execute</em>.
+        </li>
+        <li>Cookie: switch back to your API and call a protected route. It already works.</li>
+        <li>
+          Token: copy <code>set-auth-token</code> from the response headers, click{" "}
+          <em>Authorize</em> on your API's definition and paste it.
+        </li>
+      </OL>
+      <Callout>
+        <em>Authorize</em> is kept per definition. A token entered under Better Auth is not applied
+        to your API's definition; authorize in each one you use. The cookie needs no Authorize.
+      </Callout>
 
       <H2>Trying Requests in Swagger UI</H2>
       <UL>
