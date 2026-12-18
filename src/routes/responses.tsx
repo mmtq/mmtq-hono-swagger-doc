@@ -7,7 +7,7 @@ import { DocLink, DocTable, UL } from "@/components/docs/Prose";
 export const Route = createFileRoute("/responses")({
   head: () => ({
     meta: [
-      { title: "Responses & Errors — @mmtq/hono-swagger" },
+      { title: "Responses & Errors — hono-swagger" },
       {
         name: "description",
         content:
@@ -138,7 +138,7 @@ app.get('/users', (c) => c.json(new Paginated(users, 1, 42)));   // { items: Use
         <code>$ref</code>) and have TypeScript check the data against it, use <code>typed()</code>:
       </P>
       <CodeBlock
-        code={`import { typed } from '@mmtq/hono-swagger/helpers';
+        code={`import { typed } from 'hono-swagger/helpers';
 
 app.get('/users/:id', (c) => typed(c, User, { id, name: 'Alice', age: 30 }));        // 200
 app.post('/users', (c) => typed(c, User, newUser, 201));                            // 201`}

@@ -48,7 +48,7 @@ function Introduction() {
         <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]" />
         v1.0.0-rc.3
       </div>
-      <H1>@mmtq/hono-swagger</H1>
+      <H1>hono-swagger</H1>
       <Lead>
         Build-time OpenAPI 3 generator for Hono and Zod. It reads your TypeScript source, finds
         every route your server serves, and writes an OpenAPI document and a Swagger UI page. You

@@ -7,10 +7,10 @@ import { Callout } from "@/components/docs/Callout";
 export const Route = createFileRoute("/cli")({
   head: () => ({
     meta: [
-      { title: "CLI & API — @mmtq/hono-swagger" },
+      { title: "CLI & API — hono-swagger" },
       {
         name: "description",
-        content: "CLI commands and the programmatic API of @mmtq/hono-swagger.",
+        content: "CLI commands and the programmatic API of hono-swagger.",
       },
     ],
   }),
@@ -103,7 +103,7 @@ function Cli() {
       <H2>Programmatic API</H2>
       <P>Generate the document from a script, a test or a build tool:</P>
       <CodeBlock
-        code={`import { generate } from '@mmtq/hono-swagger';
+        code={`import { generate } from 'hono-swagger';
 
 // Uses openapi.config.* from the current directory
 const { document, diagnostics, files } = await generate();

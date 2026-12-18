@@ -7,7 +7,7 @@ import { DocLink, DocTable, OL, UL } from "@/components/docs/Prose";
 export const Route = createFileRoute("/authentication")({
   head: () => ({
     meta: [
-      { title: "Authentication & Security — @mmtq/hono-swagger" },
+      { title: "Authentication & Security — hono-swagger" },
       {
         name: "description",
         content: "Document bearer tokens, JWT, API keys, cookies and better-auth sessions.",
@@ -31,7 +31,7 @@ function Auth() {
         <code>securityPresets</code> covers the common cases:
       </P>
       <CodeBlock
-        code={`import { defineConfig, securityPresets } from '@mmtq/hono-swagger';
+        code={`import { defineConfig, securityPresets } from 'hono-swagger';
 
 export default defineConfig({
   info: { title: 'My API', version: '1.0.0' },

@@ -88,13 +88,13 @@ export function DocsLayout({ children }: { children: ReactNode }) {
               to="/"
               className="flex items-center gap-2 font-mono text-sm font-semibold text-white"
             >
-              @mmtq/hono-swagger
+              hono-swagger
             </Link>
           </div>
           <div className="flex items-center gap-1">
             <SearchButton />
             <a
-              href="https://www.npmjs.com/package/@mmtq/hono-swagger"
+              href="https://www.npmjs.com/package/hono-swagger"
               target="_blank"
               rel="noreferrer"
               className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-zinc-400 transition hover:text-white"
@@ -172,7 +172,8 @@ export function DocsLayout({ children }: { children: ReactNode }) {
         <main className="min-w-0 py-10 lg:py-14">
           <article className="prose-invert max-w-none">{children}</article>
           <div className="mt-16 border-t border-white/5 pt-8 text-sm text-zinc-500">
-            Built with ❤️ for the Hono community
+            Built with ❤️ for the Hono community. Unofficial project, not affiliated with or
+            endorsed by Hono.
           </div>
         </main>
 

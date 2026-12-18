@@ -7,11 +7,11 @@ import { DocLink, OL, UL } from "@/components/docs/Prose";
 export const Route = createFileRoute("/configuration")({
   head: () => ({
     meta: [
-      { title: "Getting Started — @mmtq/hono-swagger" },
+      { title: "Getting Started — hono-swagger" },
       {
         name: "description",
         content:
-          "Install @mmtq/hono-swagger, add a config file and generate your first OpenAPI document.",
+          "Install hono-swagger, add a config file and generate your first OpenAPI document.",
       },
     ],
   }),
@@ -25,12 +25,12 @@ function GettingStarted() {
       <Lead>Install the package, add a small config file, and run one command.</Lead>
 
       <H2>Installation</H2>
-      <CodeBlock lang="bash" code={`npm install @mmtq/hono-swagger`} />
+      <CodeBlock lang="bash" code={`npm install hono-swagger`} />
       <P>
         The generator itself only runs at build time. Install it as a normal dependency anyway if
         your app imports the runtime helpers (<code>swaggerUI</code>, <code>typed</code> from{" "}
-        <code>@mmtq/hono-swagger/helpers</code>), so they are present in production installs. The
-        helpers have no dependencies of their own.
+        <code>hono-swagger/helpers</code>), so they are present in production installs. The helpers
+        have no dependencies of their own.
       </P>
       <P>Requirements: Node 18+, Hono 4 or 5, and Zod 3 or 4 if you use Zod validators.</P>
 
@@ -39,7 +39,7 @@ function GettingStarted() {
         Create <code>openapi.config.ts</code> in the root of your project:
       </P>
       <CodeBlock
-        code={`import { defineConfig } from '@mmtq/hono-swagger';
+        code={`import { defineConfig } from 'hono-swagger';
 
 export default defineConfig({
   info: {

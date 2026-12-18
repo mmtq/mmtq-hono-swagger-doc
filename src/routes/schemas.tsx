@@ -7,7 +7,7 @@ import { DocLink, DocTable, UL } from "@/components/docs/Prose";
 export const Route = createFileRoute("/schemas")({
   head: () => ({
     meta: [
-      { title: "Schemas & Validation — @mmtq/hono-swagger" },
+      { title: "Schemas & Validation — hono-swagger" },
       {
         name: "description",
         content:

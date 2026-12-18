@@ -7,7 +7,7 @@ import { DocLink, DocTable, OL, UL } from "@/components/docs/Prose";
 export const Route = createFileRoute("/serving")({
   head: () => ({
     meta: [
-      { title: "Serving the UI — @mmtq/hono-swagger" },
+      { title: "Serving the UI — hono-swagger" },
       {
         name: "description",
         content:
@@ -30,7 +30,7 @@ function Serving() {
 
       <H2>From Your Hono App</H2>
       <CodeBlock
-        code={`import { apiDocs, swaggerUI } from '@mmtq/hono-swagger/helpers';
+        code={`import { apiDocs, swaggerUI } from 'hono-swagger/helpers';
 
 app.get('/openapi.json', apiDocs({ file: './docs/openapi.json' }));
 app.get('/docs', swaggerUI({ url: '/openapi.json' }));`}

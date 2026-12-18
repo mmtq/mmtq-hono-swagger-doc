@@ -6,7 +6,7 @@ import { DocLink, DocTable } from "@/components/docs/Prose";
 export const Route = createFileRoute("/reference")({
   head: () => ({
     meta: [
-      { title: "Configuration Reference — @mmtq/hono-swagger" },
+      { title: "Configuration Reference — hono-swagger" },
       { name: "description", content: "Every option of openapi.config.ts." },
     ],
   }),
@@ -197,7 +197,7 @@ function Reference() {
 
       <H2>Full Example</H2>
       <CodeBlock
-        code={`import { defineConfig, securityPresets } from '@mmtq/hono-swagger';
+        code={`import { defineConfig, securityPresets } from 'hono-swagger';
 
 export default defineConfig({
   info: { title: 'Acme API', version: '2.3.0', description: 'Public API of Acme' },
