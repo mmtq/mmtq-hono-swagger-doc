@@ -10,7 +10,11 @@ export const NAV: NavItem[] = [
   { to: "/configuration", label: "Getting Started" },
   { to: "/routing", label: "Routing & JSDoc" },
   { to: "/schemas", label: "Schemas & Validation" },
-  { to: "/responses", label: "Responses & Errors" },
+  {
+    to: "/responses",
+    label: "Responses & Errors",
+    children: [{ hash: "start-here-how-a-response-gets-documented", label: "Start here" }],
+  },
   {
     to: "/authentication",
     label: "Authentication & Security",

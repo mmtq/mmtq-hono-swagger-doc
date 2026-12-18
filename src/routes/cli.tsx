@@ -91,6 +91,12 @@ function Cli() {
 }`}
       />
 
+      <P>
+        If a save leaves a route that used to resolve unresolvable (a router file caught half-way,
+        for example), <code>watch</code> keeps the previous docs and prints what could not be
+        resolved, instead of publishing a spec without that route.
+      </P>
+
       <H2>Continuous Integration</H2>
       <P>Fail the build when a route can't be documented or the spec has problems:</P>
       <CodeBlock lang="bash" code={`npx hono-swagger validate --ci`} />

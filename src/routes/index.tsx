@@ -46,7 +46,7 @@ function Introduction() {
     <>
       <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-zinc-400">
         <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]" />
-        v1.0.0-rc.3
+        v1.0.0-rc.4
       </div>
       <H1>hono-swagger</H1>
       <Lead>

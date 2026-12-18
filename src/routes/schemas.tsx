@@ -63,8 +63,9 @@ function Schemas() {
       />
       <P>
         Routes with a validator automatically get a <code>400</code> response with{" "}
-        <code>@hono/zod-validator</code>'s error shape. Change it with{" "}
-        <code>validationErrorResponse</code> in the config, or set it to <code>false</code>.
+        <code>@hono/zod-validator</code>'s error shape for your Zod version: with Zod 4 the error is{" "}
+        <code>{"{ name, message }"}</code>, with Zod 3 it also has <code>issues</code>. Change it
+        with <code>validationErrorResponse</code> in the config, or set it to <code>false</code>.
       </P>
 
       <H3>Custom validator wrappers</H3>

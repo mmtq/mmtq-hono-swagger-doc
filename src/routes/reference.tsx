@@ -181,7 +181,7 @@ function Reference() {
           ],
           [
             c("validationErrorResponse"),
-            "zod-validator's error shape",
+            "zod-validator's error shape for your Zod version",
             <>Body of the automatic 400 response, or {c("false")}</>,
           ],
           [

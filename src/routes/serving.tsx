@@ -222,8 +222,9 @@ app.get('/docs', swaggerUI({ url: '/openapi.json', enabled: expose }));`}
             <code>file</code>
           </strong>{" "}
           is relative to the config file. It is copied next to <code>openapi.json</code>, so the
-          page works offline and in CI. A missing file is a warning, not an error. Keep it outside{" "}
-          <code>outputDir</code>, which <code>clean</code> deletes.
+          page works offline and in CI. A missing file is a warning, not an error, and its entry is
+          left out of the selector. Keep it outside <code>outputDir</code>, which <code>clean</code>{" "}
+          deletes.
         </li>
         <li>
           <strong>

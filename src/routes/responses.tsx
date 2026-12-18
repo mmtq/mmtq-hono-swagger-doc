@@ -27,6 +27,121 @@ function Responses() {
         documented: plain objects, database rows, generic envelopes, class instances and errors.
       </Lead>
 
+      <H2>Start here: how a response gets documented</H2>
+      <P>
+        The generator never runs your code. It reads it the way TypeScript does, and for every{" "}
+        <code>return</code> in a handler it asks one question: <em>what type is this?</em>{" "}
+        Everything below is just a different way of giving it that type. Start with the first way
+        and move down only when you need to.
+      </P>
+
+      <H3>1. Return c.json(...). Nothing extra to write.</H3>
+      <CodeBlock
+        code={`app.get('/products/:id', async (c) => {
+  const product = await findProduct(c.req.param('id'));   // Product | undefined
+  if (!product) return c.json({ message: 'Not found' }, 404);
+  return c.json(product);
+});`}
+      />
+      <P>
+        TypeScript knows <code>product</code> is a <code>Product</code> once the{" "}
+        <code>undefined</code> case has returned, so the docs get a 200 with the{" "}
+        <code>Product</code> shape and a 404 with <code>{"{ message: string }"}</code>. This is the
+        right default for most routes.
+      </P>
+
+      <H3>2. Use your own response helper</H3>
+      <P>
+        Most projects send every response through one function, so the envelope (<code>code</code>,{" "}
+        <code>message</code>, <code>data</code>) is written once:
+      </P>
+      <CodeBlock
+        code={`// lib/http.ts, written once
+export interface ApiResponseBody<T> { code: number; message: string; data: T | null }
+
+export const ApiResponse = <T>(c: Context, input: { code: ContentfulStatusCode; message: string; data?: T }) =>
+  c.json<ApiResponseBody<T>>({ code: input.code, message: input.message, data: input.data ?? null }, input.code);
+
+// in a route
+app.get('/products/:id', async (c) => {
+  const product = await getProduct(c.req.param('id'));   // throws NotFoundError (404) when missing
+  return ApiResponse(c, { code: 200, message: 'Product retrieved', data: product });
+});`}
+      />
+      <P>
+        The docs get a 200 whose body is <code>ApiResponseBody&lt;Product&gt;</code>: TypeScript
+        fills in <code>T</code> from the <code>data</code> you pass, so every route gets its own
+        correct body. The status comes from the <code>code</code> you pass (<code>code: 404</code>{" "}
+        documents a 404). The 404 from <code>getProduct</code> is found because the service throws
+        an error with a known status (see Errors below).
+      </P>
+      <Callout>
+        The one rule: let the helper return what <code>c.json(...)</code> returns. If you annotate
+        it as returning <code>Response</code>, or cast it, the type is lost and the body shows as
+        untyped.
+      </Callout>
+
+      <H3>3. Use typed() when you want a named schema</H3>
+      <CodeBlock
+        code={`import { typed } from 'hono-swagger/helpers';
+
+const Product = z.object({ id: z.string(), name: z.string(), price: z.number() });
+
+app.get('/products/:id', async (c) => typed(c, Product, await getProduct(c.req.param('id'))));`}
+      />
+      <P>
+        With <code>c.json</code>, the body schema is written out inline wherever it is used. With{" "}
+        <code>typed()</code> it appears once as <code>Product</code> and every route points to it,
+        and TypeScript checks the data against the schema. At runtime <code>typed()</code> is
+        exactly <code>c.json(data, status)</code>: it does not validate anything. Use it when you
+        want a reusable name, or when a Zod schema already describes the response.
+      </P>
+
+      <H3>4. Add a @response comment when the generator cannot see it</H3>
+      <CodeBlock
+        code={`/**
+ * @response 429 {RateLimitError} Too many requests
+ */
+app.post('/login', handler);`}
+      />
+      <P>
+        The generator cannot know about a status that is only computed while the server runs, or a
+        response that middleware sends from <code>app.use(...)</code>. A comment states it
+        explicitly.
+      </P>
+
+      <H3>Which one?</H3>
+      <P>
+        Use 1 or 2 by default. Open Swagger UI: if the shapes are right, you are done. If you want a
+        schema to show up under a name, use 3. If a response is missing, use 4. If the generator
+        cannot work out a type (for example the data is typed <code>any</code>), nothing breaks:
+        that response is still listed with its status, with an empty body schema that means "any
+        JSON".
+      </P>
+
+      <H3>Requests work differently</H3>
+      <P>
+        A request is described by <code>zValidator</code>, because the generator reads that call:
+      </P>
+      <CodeBlock
+        code={`// Not seen: the check happens inside the handler
+app.get('/products/:id', async (c) => {
+  const id = z.string().uuid().parse(c.req.param('id'));
+  ...
+});
+
+// Seen: the docs get the uuid format, and a 400 is added automatically
+app.get('/products/:id', zValidator('param', z.object({ id: z.string().uuid() })), async (c) => {
+  const { id } = c.req.valid('param');
+  ...
+});`}
+      />
+      <P>
+        Use <code>zValidator</code> with <code>json</code>, <code>query</code>, <code>param</code>,{" "}
+        <code>header</code>, <code>form</code> or <code>cookie</code> for anything you want in the
+        docs.
+      </P>
+
       <H2>Plain Responses</H2>
       <DocTable
         head={["In your handler", "Documented as"]}
@@ -231,7 +346,9 @@ app.get('/users/:id', async (c) => ok(c, await getUser(c.req.param('id'))));
         </li>
         <li>
           <strong>401</strong> on routes that require authentication. Disable with{" "}
-          <code>documentUnauthorized: false</code>.
+          <code>documentUnauthorized: false</code>. If your app has an <code>app.onError</code>{" "}
+          handler that answers a 401 with a JSON body, the 401 documents that body; without one it
+          has no body. Override it on a route with <code>@response 401 ...</code>.
         </li>
       </UL>
       <P>

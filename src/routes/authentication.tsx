@@ -207,8 +207,10 @@ app.use('/api/*', requireAuth);`}
           <code>better-auth/plugins</code>.
         </li>
         <li>
-          With your dev server running, save its schema. Do this again when you add or remove an
-          auth plugin, and commit the file:
+          With your dev server running and better-auth's database tables created (
+          <code>npx @better-auth/cli migrate</code>; without them the server answers{" "}
+          <code>500</code>), save its schema. Do this again when you add or remove an auth plugin,
+          and commit the file:
         </li>
       </OL>
       <CodeBlock
