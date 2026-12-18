@@ -32,17 +32,13 @@ function Serving() {
       <CodeBlock
         code={`import { apiDocs, swaggerUI } from '@mmtq/hono-swagger/helpers';
 
-/** @openapi-ignore */
 app.get('/openapi.json', apiDocs({ file: './docs/openapi.json' }));
-
-/** @openapi-ignore */
 app.get('/docs', swaggerUI({ url: '/openapi.json' }));`}
       />
       <P>
-        Mark both routes with <code>@openapi-ignore</code> so they don't appear in the docs
-        themselves. <code>apiDocs()</code> reads the file on the first request and keeps it in
-        memory. On runtimes without a file system, such as Cloudflare Workers, pass the document
-        itself:
+        The generator leaves these two routes out of the document by itself, so no JSDoc is needed.{" "}
+        <code>apiDocs()</code> reads the file on the first request and keeps it in memory. On
+        runtimes without a file system, such as Cloudflare Workers, pass the document itself:
       </P>
       <CodeBlock
         code={`import spec from '../docs/openapi.json' with { type: 'json' };
