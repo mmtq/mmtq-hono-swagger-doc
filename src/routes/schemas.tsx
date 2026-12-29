@@ -24,7 +24,8 @@ function Schemas() {
       <H1>Schemas &amp; Validation</H1>
       <Lead>
         Request bodies, query strings, path parameters, headers and cookies come from your
-        validators. The Zod schemas are read from the source code and converted to OpenAPI 3.0.
+        validators, and from the Zod checks your own code runs on the request. The schemas are read
+        from the source code and converted to OpenAPI 3.0.
       </Lead>
 
       <H2>Validators</H2>
@@ -90,6 +91,69 @@ app.post('/b', validateJson(B), handler);       // detected`}
         <code>zValidator</code>.
       </P>
 
+      <H2>Requests Without a Validator</H2>
+      <P>
+        Inputs that your own code reads are documented too, as long as a Zod schema checks them.
+        This works in the handler and in helpers that receive <code>c</code>, up to three calls
+        deep:
+      </P>
+      <CodeBlock
+        code={`export const parseCampusId = (c: Context) => {
+  const result = z.coerce.number().int().positive().safeParse(c.req.query('campusId'));
+  if (!result.success) throw new AppError(400, 'Invalid campusId');
+  return result.data;
+};
+
+app.get('/days', (c) => c.json(listDays(parseCampusId(c))));   // required query parameter campusId`}
+      />
+      <UL>
+        <li>
+          <code>c.req.query</code>, <code>queries</code>, <code>param</code> and <code>header</code>{" "}
+          are read, with <code>parse</code> or <code>safeParse</code>.{" "}
+          <code>Schema.parse(c.req.query())</code> documents every field.
+        </li>
+        <li>
+          An input is <strong>required</strong> only when a bad value ends the request. A{" "}
+          <code>safeParse</code> with a fallback, a <code>try</code>/<code>catch</code> that accepts
+          the failure, or <code>if (raw) schema.parse(raw)</code> makes it optional.
+        </li>
+        <li>
+          Fields you set yourself, such as <code>userId</code> in{" "}
+          <code>{"Schema.parse({ ...c.req.query(), userId })"}</code>, are left out because the
+          client does not send them.
+        </li>
+        <li>
+          No <code>400</code> is added, because your code decides what a failure answers. An error
+          it throws is documented like any other.
+        </li>
+      </UL>
+
+      <H3>Form bodies and uploads</H3>
+      <P>
+        Forms read with <code>c.req.formData()</code> or <code>c.req.parseBody()</code> are
+        documented. Entries used as a <code>File</code> become file fields, and{" "}
+        <code>schema.parse(fields)</code> adds the other fields:
+      </P>
+      <CodeBlock
+        code={`app.post('/import', async (c) => {
+  const form = await c.req.formData();
+  const file = form.get('file');
+  if (!(file instanceof File)) return c.json({ message: 'file is required' }, 400);
+  const options = ImportOptions.parse(Object.fromEntries(form));
+  return c.json(await importRows(file, options));
+});`}
+      />
+      <P>
+        When a form is parsed with one of several schemas, only the fields all of them require are
+        required.
+      </P>
+      <Callout>
+        Not documented: a value read without a schema, <code>schema.parse(await c.req.json())</code>
+        , and the body of a route that reads both JSON and a form. Use <code>zValidator</code>, or
+        state the body with <code>@body</code> and <code>@formFile</code> (see{" "}
+        <DocLink to="/routing">Routing &amp; JSDoc</DocLink>).
+      </Callout>
+
       <H2>Zod Support</H2>
       <P>Zod 3 and Zod 4 APIs are both supported, including:</P>
       <UL>
@@ -139,6 +203,12 @@ app.post('/b', validateJson(B), handler);       // detected`}
 
 typed(c, Paginated(User), page);   // documented as { items: User[], nextCursor }`}
       />
+      <P>
+        Functions that return fields work too, also with arguments and an options object:{" "}
+        <code>{"z.object({ ...listQueryFields(['date', 'name']) })"}</code>. Fields added under a
+        condition (<code>{"...(admin ? { role } : {})"}</code>) are optional when the condition is
+        not known. Set a component's name with <code>{".meta({ id: 'SessionType' })"}</code>.
+      </P>
 
       <H2>drizzle-zod</H2>
       <P>

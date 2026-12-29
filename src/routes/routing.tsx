@@ -33,6 +33,11 @@ const TAGS: [string, string][] = [
     "@response <status> [{Schema}] [text]",
     "Adds or describes a response, e.g. @response 404 {ErrorSchema} User not found.",
   ],
+  [
+    "@body [content-type] {Schema} [text]",
+    "States a request body the generator cannot see. JSON unless a content type is given.",
+  ],
+  ["@formFile <name> [text]", "Adds a file to a multipart body. [name] makes it optional."],
   ["@deprecated", "Marks the operation as deprecated."],
   ["@openapi-ignore", "Leaves the route out of the docs."],
   ["@openapi-override <json>", "Deep-merged into the generated operation, for anything else."],

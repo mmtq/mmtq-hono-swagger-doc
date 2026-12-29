@@ -121,25 +121,26 @@ app.post('/login', handler);`}
 
       <H3>Requests work differently</H3>
       <P>
-        A request is described by <code>zValidator</code>, because the generator reads that call:
+        A request is described by the Zod schema that checks it, either in <code>zValidator</code>{" "}
+        or in your own code:
       </P>
       <CodeBlock
-        code={`// Not seen: the check happens inside the handler
+        code={`// The docs get the uuid format. No 400 is added: your code decides what a failure answers
 app.get('/products/:id', async (c) => {
   const id = z.string().uuid().parse(c.req.param('id'));
   ...
 });
 
-// Seen: the docs get the uuid format, and a 400 is added automatically
+// The docs get the uuid format, and a 400 is added automatically
 app.get('/products/:id', zValidator('param', z.object({ id: z.string().uuid() })), async (c) => {
   const { id } = c.req.valid('param');
   ...
 });`}
       />
       <P>
-        Use <code>zValidator</code> with <code>json</code>, <code>query</code>, <code>param</code>,{" "}
-        <code>header</code>, <code>form</code> or <code>cookie</code> for anything you want in the
-        docs.
+        Prefer <code>zValidator</code>. A JSON body is only read from a validator or from{" "}
+        <code>@body</code>. See <DocLink to="/schemas">Schemas &amp; Validation</DocLink> for what
+        is read without a validator.
       </P>
 
       <H2>Plain Responses</H2>
@@ -168,7 +169,19 @@ app.get('/products/:id', zValidator('param', z.object({ id: z.string().uuid() })
               <code>text/html</code> string
             </>,
           ],
+          [
+            <code>c.body(data, 200, headers)</code>,
+            <>
+              The <code>Content-Type</code> you send, otherwise{" "}
+              <code>application/octet-stream</code>
+            </>,
+          ],
           [<code>c.body(null, 204)</code>, "204 without content"],
+          [
+            <code>new Response(body, init)</code>,
+            "When returned: its status, content type and data",
+          ],
+          [<code>Response.json(data, init)</code>, "When returned: JSON with its status"],
           [<code>c.redirect(url, 301)</code>, "301 redirect (302 by default)"],
           [<code>c.notFound()</code>, "404"],
         ]}
@@ -178,6 +191,11 @@ app.get('/products/:id', zValidator('param', z.object({ id: z.string().uuid() })
         or <code>c.json(error, 404)</code> documents both responses. Status codes can be literals,
         constants, enums or a literal union type. Turn type inference off with{" "}
         <code>inferResponses: false</code>.
+      </P>
+      <P>
+        The <code>Content-Type</code> can also be set before <code>c.body()</code> with{" "}
+        <code>c.header()</code>. <code>c.text()</code> and <code>c.html()</code> only take one from
+        their third argument, because Hono replaces any other.
       </P>
       <P>
         Types are converted the way <code>JSON.stringify</code> outputs them: <code>Date</code>{" "}
