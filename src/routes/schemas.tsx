@@ -128,6 +128,19 @@ app.get('/days', (c) => c.json(listDays(parseCampusId(c))));   // required query
         </li>
       </UL>
 
+      <H3>JSON bodies</H3>
+      <P>
+        A body parsed as a whole is documented like <code>zValidator('json', schema)</code>, also
+        when you store it in a variable first. It is optional when a bad or missing body is
+        accepted:
+      </P>
+      <CodeBlock
+        code={`app.post('/users', async (c) => {
+  const body = CreateUser.parse(await c.req.json());   // request body: CreateUser
+  return c.json(await createUser(body), 201);
+});`}
+      />
+
       <H3>Form bodies and uploads</H3>
       <P>
         Forms read with <code>c.req.formData()</code> or <code>c.req.parseBody()</code> are
@@ -148,9 +161,9 @@ app.get('/days', (c) => c.json(listDays(parseCampusId(c))));   // required query
         required.
       </P>
       <Callout>
-        Not documented: a value read without a schema, <code>schema.parse(await c.req.json())</code>
-        , and the body of a route that reads both JSON and a form. Use <code>zValidator</code>, or
-        state the body with <code>@body</code> and <code>@formFile</code> (see{" "}
+        Not documented: a value read without a schema, JSON fields parsed one by one, and the body
+        of a route that reads both JSON and a form. Use <code>zValidator</code>, or state the body
+        with <code>@body</code> and <code>@formFile</code> (see{" "}
         <DocLink to="/routing">Routing &amp; JSDoc</DocLink>).
       </Callout>
 
@@ -205,9 +218,10 @@ typed(c, Paginated(User), page);   // documented as { items: User[], nextCursor 
       />
       <P>
         Functions that return fields work too, also with arguments and an options object:{" "}
-        <code>{"z.object({ ...listQueryFields(['date', 'name']) })"}</code>. Fields added under a
-        condition (<code>{"...(admin ? { role } : {})"}</code>) are optional when the condition is
-        not known. Set a component's name with <code>{".meta({ id: 'SessionType' })"}</code>.
+        <code>{"z.object({ ...listQueryFields(['date', 'name']) })"}</code>, or destructured:{" "}
+        <code>{"const { page, limit } = paging()"}</code>. Fields added under a condition (
+        <code>{"...(admin ? { role } : {})"}</code>) are optional when the condition is not known.
+        Set a component's name with <code>{".meta({ id: 'SessionType' })"}</code>.
       </P>
 
       <H2>drizzle-zod</H2>

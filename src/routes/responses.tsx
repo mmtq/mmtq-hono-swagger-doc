@@ -138,9 +138,10 @@ app.get('/products/:id', zValidator('param', z.object({ id: z.string().uuid() })
 });`}
       />
       <P>
-        Prefer <code>zValidator</code>. A JSON body is only read from a validator or from{" "}
-        <code>@body</code>. See <DocLink to="/schemas">Schemas &amp; Validation</DocLink> for what
-        is read without a validator.
+        Prefer <code>zValidator</code>. A JSON body you parse yourself,{" "}
+        <code>schema.parse(await c.req.json())</code>, is documented too. See{" "}
+        <DocLink to="/schemas">Schemas &amp; Validation</DocLink> for what is read without a
+        validator.
       </P>
 
       <H2>Plain Responses</H2>
@@ -238,6 +239,8 @@ app.get('/users/:id', async (c) => {
           <strong>Status codes:</strong> from the helper's type when it is specific, otherwise from
           a literal passed to the call (<code>fail(c, msg, 404)</code>), otherwise from the status
           written inside the helper (the <code>201</code> in <code>created</code>), otherwise 200.
+          When a call leaves out a status that has a default (<code>status = 200</code>), the
+          default is documented.
         </li>
         <li>
           A helper declared as returning a plain <code>Response</code> loses its body type, so the
@@ -331,6 +334,10 @@ app.get('/users/:id', async (c) => ok(c, await getUser(c.req.param('id'))));
         Errors thrown inside functions the handler calls (services, guards, repositories) are found
         up to three calls deep, and so are errors thrown in middleware passed to the route (
         <code>app.get('/x', guard, handler)</code>).
+      </P>
+      <P>
+        When a status has several causes, its description lists every message. A route with a
+        validator that also answers 400 itself keeps the validation error body too.
       </P>
 
       <H3>Where the body comes from</H3>
